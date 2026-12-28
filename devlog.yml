@@ -1,0 +1,18 @@
+name: Gitlog na Discord
+on:
+  release:
+    types: [published]
+
+jobs:
+  odeslat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Poslat na Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          NADPIS: ${{ github.event.release.name }}
+          TEXT: ${{ github.event.release.body }}
+        run: |
+          jq -n --arg t "$NADPIS" --arg d "${TEXT:0:4000}" \
+            '{username: "ZennRock Devlog", allowed_mentions: {parse: []}, embeds: [{title: $t, description: $d, color: 10498303}]}' \
+          | curl -fsS -H "Content-Type: application/json" -d @- "$WEBHOOK"
